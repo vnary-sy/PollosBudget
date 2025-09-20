@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker 1.0.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Roboto+Mono:wght@400;700&display=swap');
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+        .font-vt323 {
+            font-family: 'VT323', monospace;
+        }
+        .container-border {
+            border: 1px solid #333;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        /* Style for scrollbar to match theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #555;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body class="bg-black text-white">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8 container-border p-4 bg-white/5">
+            <h1 class="text-4xl md:text-5xl font-vt323 tracking-wide text-yellow-400">
+                POLLOS NEST BUDGET TRACKER 🐤
+            </h1>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Left Column: Forms. Reordered for mobile using flexbox order classes. -->
+            <div class="lg:col-span-1 space-y-6 flex flex-col">
+                <div class="bg-black container-border p-6 order-1">
+                    <h2 class="text-xl font-vt323 mb-4 text-white">
+                        <span class="text-yellow-400">//</span> ADD TRANSACTION
+                    </h2>
+                    <p class="text-sm text-gray-400 mb-4 font-mono">
+                        LOG A NEW EXPENSE.
+                    </p>
+                    <form id="transaction-form" class="space-y-3">
+                        <div>
+                            <label for="trans-desc" class="text-xs font-mono text-gray-400">DESCRIPTION</label>
+                            <input type="text" id="trans-desc" placeholder="E.G., GROCERIES" required class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                        </div>
+                        <div>
+                            <label for="trans-cat" class="text-xs font-mono text-gray-400">CATEGORY</label>
+                            <select id="trans-cat" required class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                                <option value="" disabled selected>Select a category</option>
+                                <option value="Groceries">Groceries</option>
+                                <option value="Dining Out">Dining Out</option>
+                                <option value="Coffee / Drinks">Coffee / Drinks</option>
+                                <option value="Trips / Travel">Trips / Travel</option>
+                                <option value="Utilities">Utilities</option>
+                                <option value="Rent / Mortgage">Rent / Mortgage</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Subscriptions">Subscriptions</option>
+                                <option value="Misc">Misc</option>
+                                <option value="Horchata">Horchata</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="trans-amount" class="text-xs font-mono text-gray-400">AMOUNT</label>
+                            <input type="text" id="trans-amount" placeholder="0.00" required class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                        </div>
+                         <div>
+                            <label for="trans-date" class="text-xs font-mono text-gray-400">DATE</label>
+                            <input type="text" id="trans-date" placeholder="YYYY-MM-DD" required class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                        </div>
+                        <div>
+                            <label for="trans-user" class="text-xs font-mono text-gray-400">ADDED BY</label>
+                            <select id="trans-user" required class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                                <option value="Gabriel">Gabriel (Pollo 1)</option>
+                                <option value="Anna">Anna (Pollo 2)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-yellow-400 text-black font-vt323 text-lg py-2 px-4 border border-yellow-400 hover:bg-black hover:text-yellow-400 transition-colors">
+                            ADD
+                        </button>
+                    </form>
+                </div>
+
+                <!-- This will be the second item on mobile due to 'order-2' -->
+                <div class="bg-black container-border p-6 order-2">
+                    <h2 class="text-xl font-vt323 mb-4 text-white">
+                        <span class="text-yellow-400">//</span> ENTER INCOME
+                    </h2>
+                    <p class="text-sm text-gray-400 mb-4 font-mono">
+                        LOG YOUR TOTAL MONTHLY INCOME.
+                    </p>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="partner1" class="text-xs font-mono text-gray-400">PARTNER 1 SALARY</label>
+                            <input type="text" id="partner1" placeholder="0.00" class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                        </div>
+                        <div>
+                            <label for="partner2" class="text-xs font-mono text-gray-400">PARTNER 2 SALARY</label>
+                            <input type="text" id="partner2" placeholder="0.00" class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                        </div>
+                        <div>
+                            <label for="otherIncome" class="text-xs font-mono text-gray-400">OTHER INCOME</label>
+                            <input type="text" id="otherIncome" placeholder="0.00" class="w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- This will be the third item on mobile due to 'order-3' -->
+                <div class="bg-black container-border p-6 order-3">
+                    <h2 class="text-xl font-vt323 mb-4 text-white">
+                        <span class="text-yellow-400">//</span> SET BUDGET
+                    </h2>
+                    <p class="text-sm text-gray-400 mb-4 font-mono">
+                        DEFINE A SPENDING LIMIT FOR EACH CATEGORY.
+                    </p>
+                    <div id="budget-inputs" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats, Charts, and Transactions -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-black container-border p-6 text-center">
+                        <h3 class="text-xs font-mono text-gray-400">TOTAL INCOME</h3>
+                        <p id="total-income" class="text-2xl font-vt323 text-white mt-2 tracking-wider">$0.00</p>
+                    </div>
+                    <div class="bg-black container-border p-6 text-center">
+                        <h3 class="text-xs font-mono text-gray-400">TOTAL EXPENSES</h3>
+                        <p id="total-expenses" class="text-2xl font-vt323 text-yellow-400 mt-2 tracking-wider">$0.00</p>
+                    </div>
+                    <div class="bg-black container-border p-6 text-center">
+                        <h3 class="text-xs font-mono text-gray-400">REMAINING</h3>
+                        <p id="total-savings" class="text-2xl font-vt323 text-white mt-2 tracking-wider">$0.00</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                     <div class="bg-black container-border p-6">
+                        <h2 class="text-xl font-vt323 mb-4 text-center text-white">SPENDING BREAKDOWN</h2>
+                        <div class="chart-container">
+                            <canvas id="spending-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-black container-border p-6">
+                        <h2 class="text-xl font-vt323 mb-4 text-center text-white">BUDGET VS. ACTUAL</h2>
+                        <div class="chart-container">
+                             <canvas id="budget-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+               
+                <div class="bg-black container-border p-6">
+                    <h2 class="text-xl font-vt323 mb-4 text-white">TRANSACTIONS</h2>
+                    <p class="text-sm text-gray-400 mb-4 font-mono">
+                        A LOG OF ALL YOUR EXPENSES.
+                    </p>
+                    <div class="table-container">
+                        <table class="w-full text-left">
+                            <thead class="sticky top-0 bg-black">
+                                <tr class="border-b border-white">
+                                    <th class="py-2 px-4 text-xs font-mono text-gray-400">DESCRIPTION</th>
+                                    <th class="py-2 px-4 text-xs font-mono text-gray-400">CATEGORY</th>
+                                    <th class="py-2 px-4 text-xs font-mono text-gray-400">DATE</th>
+                                    <th class="py-2 px-4 text-xs font-mono text-gray-400">ADDED BY</th>
+                                    <th class="py-2 px-4 text-xs font-mono text-gray-400 text-right">AMOUNT</th>
+                                    <th class="py-2 px-4 text-xs font-mono text-gray-400"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction-table-body">
+                                <tr><td colspan="6" class="text-center py-8 text-gray-700 font-mono text-sm">LOADING TRANSACTIONS...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="bg-black container-border p-6">
+                    <h2 class="text-xl font-vt323 mb-4 text-white">
+                        <span class="text-yellow-400">//</span> AI INSIGHTS
+                    </h2>
+                    <p class="text-sm text-gray-400 mb-4 font-mono">
+                        GENERATE FINANCIAL INSIGHTS AND TIPS.
+                    </p>
+                    <button id="insights-btn" class="w-full bg-[#1A1A1A] text-white font-vt323 text-lg py-2 px-4 border border-yellow-400 hover:bg-yellow-400 hover:text-black transition-colors">
+                        GENERATE
+                    </button>
+                    <div id="insights-output" class="mt-4 p-4 border border-white text-white hidden">
+                        <div id="insights-loading" class="text-center py-4 hidden">
+                            <svg class="animate-spin h-6 w-6 text-yellow-400 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                        <p id="insights-text" class="text-gray-200 font-mono text-sm"></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        // Firebase SDK imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, addDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Use global variables for Firebase config provided by the environment
+        const appId = typeof v___app_id !== 'undefined' ? v___app_id : 'default-app-id';
+        const firebaseConfig = typeof v__firebase_config !== 'undefined' ? JSON.parse(v__firebase_config) : {};
+        const authToken = typeof v__initial_auth_token !== 'undefined' ? v__initial_auth_token : null;
+
+        let db, auth;
+        let userState = {
+            income: { partner1: 0, partner2: 0, other: 0 },
+            budgets: {},
+            transactions: [],
+        };
+
+        const formatCurrency = (amount) => `$${parseFloat(amount || 0).toFixed(2)}`;
+        
+        const categories = [
+            "Groceries", "Dining Out", "Coffee / Drinks", "Trips / Travel", 
+            "Utilities", "Rent / Mortgage", "Transportation", "Shopping", 
+            "Subscriptions", "Misc", "Horchata"
+        ];
+        
+        let spendingChart, budgetChart;
+        const categoryColors = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', 
+            '#FF9F40', '#E7E9ED', '#8B4513', '#708090', '#DC143C', '#2E8B57'
+        ];
+
+        // This function will fetch data from Firestore and update the UI
+        function fetchAndRenderData() {
+            // Reference to the public "transactions" collection
+            const publicDataPath = `artifacts/${appId}/public/data/transactions`;
+            const publicDataRef = collection(db, publicDataPath);
+
+            // Listen for real-time updates to the transactions
+            onSnapshot(publicDataRef, (querySnapshot) => {
+                const transactions = [];
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    transactions.push({ id: doc.id, ...data });
+                });
+
+                // Sort by date, newest first
+                userState.transactions = transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                updateUI();
+            });
+
+            // Listen for real-time updates to the user settings (budgets, income)
+            const userSettingsPath = `artifacts/${appId}/public/data/settings`;
+            const userSettingsRef = doc(db, userSettingsPath, 'shared_settings');
+            
+            onSnapshot(userSettingsRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    // Ensure data exists before parsing
+                    userState.income = data.income ? JSON.parse(data.income) : { partner1: 0, partner2: 0, other: 0 };
+                    userState.budgets = data.budgets ? JSON.parse(data.budgets) : {};
+                }
+                updateUI();
+            });
+        }
+        
+        function updateUI() {
+            const totalIncome = Object.values(userState.income).reduce((sum, val) => sum + val, 0);
+            const categoryTotals = categories.reduce((acc, cat) => ({...acc, [cat.toUpperCase()]: 0 }), {});
+            userState.transactions.forEach(t => {
+                const categoryKey = t.category.toUpperCase();
+                if (categoryTotals.hasOwnProperty(categoryKey)) {
+                    categoryTotals[categoryKey] += t.amount;
+                } else {
+                     categoryTotals[categoryKey] = t.amount;
+                }
+            });
+            const totalExpenses = Object.values(categoryTotals).reduce((sum, val) => sum + val, 0);
+            const totalSavings = totalIncome - totalExpenses;
+
+            document.getElementById('partner1').value = userState.income.partner1 || '';
+            document.getElementById('partner2').value = userState.income.partner2 || '';
+            document.getElementById('otherIncome').value = userState.income.other || '';
+
+            document.getElementById('total-income').textContent = formatCurrency(totalIncome);
+            document.getElementById('total-expenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('total-savings').textContent = formatCurrency(totalSavings);
+
+            updateTransactionTable();
+            updateCharts(categoryTotals);
+            renderBudgetInputs();
+        }
+
+        async function handleIncomeChange(source, value) {
+            userState.income[source] = parseFloat(value) || 0;
+            // Update settings in Firestore
+            const userSettingsPath = `artifacts/${appId}/public/data/settings`;
+            const userSettingsRef = doc(db, userSettingsPath, 'shared_settings');
+            await setDoc(userSettingsRef, {
+                income: JSON.stringify(userState.income),
+            }, { merge: true }).catch(e => {
+                console.error("Error updating income: ", e);
+            });
+        }
+
+        async function handleBudgetChange(category, value) {
+            const parsedValue = parseFloat(value);
+            userState.budgets[category] = isNaN(parsedValue) ? 0 : parsedValue;
+            // Update settings in Firestore
+            const userSettingsPath = `artifacts/${appId}/public/data/settings`;
+            const userSettingsRef = doc(db, userSettingsPath, 'shared_settings');
+            await setDoc(userSettingsRef, {
+                budgets: JSON.stringify(userState.budgets),
+            }, { merge: true }).catch(e => {
+                console.error("Error updating budgets: ", e);
+            });
+        }
+
+        async function handleAddTransaction(e) {
+            e.preventDefault();
+            const description = document.getElementById('trans-desc').value;
+            const category = document.getElementById('trans-cat').value;
+            const amount = parseFloat(document.getElementById('trans-amount').value) || 0;
+            const date = document.getElementById('trans-date').value;
+            const user = document.getElementById('trans-user').value;
+
+            if (description && category && amount > 0) {
+                const newTransaction = {
+                    description: description.toUpperCase(),
+                    category: category,
+                    amount,
+                    date,
+                    user,
+                    createdAt: new Date().toISOString(), // Timestamp for sorting
+                };
+                
+                const publicDataPath = `artifacts/${appId}/public/data/transactions`;
+                const publicDataRef = collection(db, publicDataPath);
+                await addDoc(publicDataRef, newTransaction).catch(e => {
+                    console.error("Error adding document: ", e);
+                });
+
+                e.target.reset();
+            }
+        }
+        
+        async function handleDeleteTransaction(id) {
+            const publicDataPath = `artifacts/${appId}/public/data/transactions`;
+            const transactionRef = doc(db, publicDataPath, id);
+            await deleteDoc(transactionRef).catch(e => {
+                console.error("Error deleting document: ", e);
+            });
+        }
+
+        function updateTransactionTable() {
+            const tbody = document.getElementById('transaction-table-body');
+            tbody.innerHTML = '';
+            if(userState.transactions.length === 0) {
+                 tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-700 font-mono text-sm">NO TRANSACTIONS YET.</td></tr>';
+                 return;
+            }
+            userState.transactions.forEach(t => {
+                const row = document.createElement('tr');
+                row.classList.add('border-b', 'border-gray-800');
+                row.innerHTML = `
+                    <td class="py-2 px-4 text-xs font-mono text-gray-200">${t.description}</td>
+                    <td class="py-2 px-4 text-xs font-mono text-gray-200">${t.category}</td>
+                    <td class="py-2 px-4 text-xs font-mono text-gray-200">${t.date}</td>
+                    <td class="py-2 px-4 text-xs font-mono text-gray-200">${t.user}</td>
+                    <td class="py-2 px-4 text-xs font-mono text-gray-200 text-right text-yellow-400">${formatCurrency(t.amount)}</td>
+                    <td class="py-2 px-4 text-xs font-mono text-gray-200">
+                        <button data-id="${t.id}" class="text-gray-500 hover:text-yellow-400 transition-colors delete-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 112 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    handleDeleteTransaction(id);
+                });
+            });
+        }
+        
+        function renderBudgetInputs() {
+            const budgetContainer = document.getElementById('budget-inputs');
+            budgetContainer.innerHTML = '';
+            categories.forEach(cat => {
+                const id = cat.toLowerCase().replace(/ \/ /g, '-').replace(/ /g, '-');
+                const budgetedAmount = userState.budgets[cat] || '';
+                
+                budgetContainer.innerHTML += `
+                    <div>
+                        <label for="budget-${id}" class="text-xs font-mono text-gray-400">${cat.toUpperCase()}</label>
+                        <input type="text" id="budget-${id}" data-category="${cat}" placeholder="0.00" class="budget-input w-full p-2 mt-1 border border-white bg-black text-white focus:outline-none focus:border-yellow-400" value="${budgetedAmount}">
+                    </div>
+                `;
+            });
+        }
+
+        function createCharts() {
+            const spendingCtx = document.getElementById('spending-chart').getContext('2d');
+            spendingChart = new Chart(spendingCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: categories.map(() => 0),
+                        backgroundColor: categoryColors,
+                        borderColor: 'black',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                boxWidth: 10,
+                                color: '#E0E0E0',
+                                font: { family: 'Roboto Mono' }
+                            } 
+                        }
+                    }
+                }
+            });
+
+            const budgetCtx = document.getElementById('budget-chart').getContext('2d');
+            budgetChart = new Chart(budgetCtx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [
+                        {
+                            label: 'BUDGETED',
+                            data: categories.map(cat => userState.budgets[cat]),
+                            backgroundColor: '#555',
+                            borderRadius: 0,
+                        },
+                        {
+                            label: 'ACTUAL',
+                            data: categories.map(() => 0),
+                            backgroundColor: '#FF6384',
+                            borderRadius: 0,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            ticks: { 
+                                callback: (v) => `$${v}`,
+                                color: '#E0E0E0',
+                                font: { family: 'Roboto Mono' }
+                            },
+                            grid: { color: '#333' }
+                        },
+                        x: { 
+                            display: false,
+                            grid: { color: '#333' } 
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: '#E0E0E0', font: { family: 'Roboto Mono' } } 
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts(categoryTotals) {
+            const totals = categoryTotals || categories.reduce((acc, cat) => ({...acc, [cat]: 0 }), {});
+            
+            spendingChart.data.datasets[0].data = categories.map(cat => totals[cat.toUpperCase()]);
+            spendingChart.data.labels = categories;
+            spendingChart.update();
+
+            budgetChart.data.labels = categories;
+            budgetChart.data.datasets[0].data = categories.map(cat => userState.budgets[cat] || 0);
+            budgetChart.data.datasets[1].data = categories.map(cat => totals[cat.toUpperCase()]);
+            budgetChart.update();
+        }
+
+        const getCategoryTotals = () => categories.reduce((acc, cat) => {
+            acc[cat] = userState.transactions.filter(t => t.category === cat).reduce((sum, t) => sum + t.amount, 0);
+            return acc;
+        }, {});
+
+        async function generateBudgetInsights() {
+            const insightsOutput = document.getElementById('insights-output');
+            const insightsText = document.getElementById('insights-text');
+            const insightsLoading = document.getElementById('insights-loading');
+            const insightsBtn = document.getElementById('insights-btn');
+
+            insightsOutput.classList.remove('hidden');
+            insightsText.textContent = '';
+            insightsLoading.classList.remove('hidden');
+            insightsBtn.disabled = true;
+
+            const totalIncome = Object.values(userState.income).reduce((sum, val) => sum + val, 0);
+            const categoryTotals = getCategoryTotals();
+            const totalExpenses = Object.values(categoryTotals).reduce((sum, val) => sum + val, 0);
+            const overspentCategories = Object.keys(userState.budgets).filter(cat => categoryTotals[cat] > userState.budgets[cat] && userState.budgets[cat] > 0);
+            const underbudgetCategories = Object.keys(userState.budgets).filter(cat => categoryTotals[cat] < userState.budgets[cat] && userState.budgets[cat] > 0);
+
+            const budgetData = `CURRENT BUDGETS: ${JSON.stringify(userState.budgets)}.
+                                ACTUAL SPENDING: ${JSON.stringify(categoryTotals)}.
+                                TOTAL INCOME: ${totalIncome}.
+                                TOTAL EXPENSES: ${totalExpenses}.
+                                CATEGORIES OVER BUDGET: ${overspentCategories.join(', ')}.
+                                CATEGORIES UNDER BUDGET: ${underbudgetCategories.join(', ')}.`;
+
+            const prompt = `Based on the following household budget data, act as a friendly and encouraging financial coach. Provide a concise, single-paragraph summary of the user's financial status this month and a single, actionable tip to help them save more money. Focus on positivity and clarity.
+
+            HOUSEHOLD BUDGET DATA:
+            ${budgetData}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            let retryCount = 0;
+            const maxRetries = 3;
+
+            const callAPIWithBackoff = async () => {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "COULD NOT GENERATE INSIGHTS AT THIS TIME. PLEASE TRY AGAIN LATER.";
+                    insightsText.textContent = text.toUpperCase();
+                } catch (error) {
+                    if (retryCount < maxRetries) {
+                        retryCount++;
+                        const delay = Math.pow(2, retryCount) * 1000;
+                        await new Promise(res => setTimeout(res, delay));
+                        await callAPIWithBackoff();
+                    } else {
+                        insightsText.textContent = "FAILED TO GENERATE INSIGHTS AFTER SEVERAL RETRIES. PLEASE CHECK YOUR NETWORK CONNECTION.".toUpperCase();
+                    }
+                } finally {
+                    insightsLoading.classList.add('hidden');
+                    insightsBtn.disabled = false;
+                }
+            };
+
+            await callAPIWithBackoff();
+        }
+
+        // Renamed function to avoid conflict with imported Firebase SDK function
+        async function initApp() {
+            // Initialize Firebase App and services
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            // Authenticate with the custom token or anonymously if not available
+            if (authToken) {
+                try {
+                    await signInWithCustomToken(auth, authToken);
+                    console.log('Signed in with custom token.');
+                } catch (error) {
+                    console.error('Error signing in with custom token:', error);
+                    await signInAnonymously(auth);
+                }
+            } else {
+                await signInAnonymously(auth);
+                console.log('Signed in anonymously.');
+            }
+
+            // Set up all event listeners and fetch initial data after successful authentication
+            createCharts();
+            addEventListeners();
+            fetchAndRenderData();
+        }
+
+        function addEventListeners() {
+            document.getElementById('partner1').addEventListener('input', (e) => handleIncomeChange('partner1', e.target.value));
+            document.getElementById('partner2').addEventListener('input', (e) => handleIncomeChange('partner2', e.target.value));
+            document.getElementById('otherIncome').addEventListener('input', (e) => handleIncomeChange('other', e.target.value));
+            document.getElementById('budget-inputs').addEventListener('input', (e) => {
+                if (e.target.classList.contains('budget-input')) {
+                    handleBudgetChange(e.target.dataset.category, e.target.value);
+                }
+            });
+            document.getElementById('transaction-form').addEventListener('submit', handleAddTransaction);
+            document.getElementById('insights-btn').addEventListener('click', generateBudgetInsights);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
